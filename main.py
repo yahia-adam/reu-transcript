@@ -27,29 +27,40 @@ def transcrire_audio(fichier_audio: str, modele: str = "base") -> str:
     return result["text"]
 
 
-def resumer_texte(texte: str, modele: str = "llama3.2") -> str:
+def resumer_texte(texte: str, modele: str = "mistral-nemo") -> str:
     """
     Résume le texte avec Ollama.
 
-    Modèles recommandés: llama3.2, mistral, gemma2
+    Modèles recommandés: mistral-nemo (optimisé FR), qwen2.5:14b, llama3.1:8b
     """
     print(f"Génération du résumé avec {modele}...")
 
-    prompt = f"""Résume cette transcription de réunion de manière structurée:
+    prompt = f"""Tu es un assistant francophone expert en synthèse de réunions.
+
+Analyse cette transcription de réunion en français et fournis un résumé structuré et détaillé.
 
 TRANSCRIPTION:
 {texte}
 
-Fournis un résumé avec:
-1. Points principaux discutés
-2. Décisions prises
-3. Actions à suivre
+Fournis un résumé professionnel en français avec:
 
-Sois concis et clair."""
+## Points principaux discutés
+- Liste détaillée des sujets abordés
+
+## Décisions prises
+- Décisions concrètes et validations
+
+## Actions à suivre
+- Tâches identifiées avec responsables si mentionnés
+
+Sois précis, structuré et professionnel. Réponds uniquement en français."""
 
     response = ollama.chat(
         model=modele,
-        messages=[{"role": "user", "content": prompt}]
+        messages=[
+            {"role": "system", "content": "Tu es un assistant expert en synthèse de réunions professionnelles. Tu réponds toujours en français de manière claire et structurée."},
+            {"role": "user", "content": prompt}
+        ]
     )
 
     return response["message"]["content"]
@@ -58,7 +69,7 @@ Sois concis et clair."""
 @click.command()
 @click.argument("fichier_audio", type=click.Path(exists=True))
 @click.option("--modele-whisper", default="base", help="Modèle Whisper (tiny/base/small/medium/large)")
-@click.option("--modele-llm", default="llama3.2", help="Modèle Ollama pour le résumé")
+@click.option("--modele-llm", default="mistral-nemo", help="Modèle Ollama pour le résumé")
 @click.option("--sortie", "-o", help="Dossier de sortie (défaut: transcriptions/)")
 def main(fichier_audio: str, modele_whisper: str, modele_llm: str, sortie: str):
     """
