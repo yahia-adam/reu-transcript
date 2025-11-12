@@ -1,0 +1,11 @@
+[project]
+name = "reu-transcript"
+version = "0.1.0"
+description = "Transcription et résumé de réunions audio"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "openai-whisper>=20231117",
+    "ollama>=0.1.0",
+    "click>=8.1.0",
+]
